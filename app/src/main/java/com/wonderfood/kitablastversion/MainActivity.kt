@@ -21,7 +21,17 @@ class MainActivity : ComponentActivity() {
         
         // Initialize Firebase
         FirebaseApp.initializeApp(this)
-        
+        lifecycleScope.launch {
+            // Test write
+            val testData = mapOf("test" to "Hello Firestore!", "timestamp" to System.currentTimeMillis())
+            val docId = FirestoreHelper.addDocument("test_collection", testData)
+            
+            if (docId != null) {
+                println("✅ Firestore WORKING! Document ID: $docId")
+            } else {
+                println("❌ Firestore FAILED")
+            }
+        }
         enableEdgeToEdge()
         setContent {
             KitabLastVersionTheme {
