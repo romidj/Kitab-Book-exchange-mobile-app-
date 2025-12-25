@@ -30,7 +30,7 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun AuthNavigationApp(viewModel: EnhancedAuthViewModel = viewModel()) {
+fun AuthNavigationApp(viewModel: AuthViewModel = viewModel()) {
     var currentScreen by remember { mutableStateOf("login") }
     
     // Navigate to profile if user is already logged in
@@ -52,13 +52,13 @@ fun AuthNavigationApp(viewModel: EnhancedAuthViewModel = viewModel()) {
     Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
         Box(modifier = Modifier.padding(innerPadding)) {
             when (currentScreen) {
-                "login" -> EnhancedLoginScreen(
+                "login" -> LoginScreen(
                     viewModel = viewModel,
                     onForgotPassword = { currentScreen = "forgotPassword" },
                     onSignUp = { currentScreen = "signup" }
                 )
                 
-                "signup" -> EnhancedSignUpScreen(
+                "signup" -> SignUpScreen(
                     viewModel = viewModel,
                     onLogin = { currentScreen = "login" }
                 )
@@ -68,7 +68,7 @@ fun AuthNavigationApp(viewModel: EnhancedAuthViewModel = viewModel()) {
                     onBackToLogin = { currentScreen = "login" }
                 )
                 
-                "profile" -> EnhancedProfileScreen(
+                "profile" -> ProfileScreen(
                     viewModel = viewModel,
                     onEditProfile = { currentScreen = "editProfile" }
                 )
