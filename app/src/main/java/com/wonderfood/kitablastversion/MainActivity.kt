@@ -14,6 +14,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.wonderfood.kitablastversion.ui.theme.KitabLastVersionTheme
 import com.google.firebase.FirebaseApp
 import com.google.firebase.firestore.FirebaseFirestore
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
+import com.wonderfood.kitablastversion.utils.FirestoreHelper
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
