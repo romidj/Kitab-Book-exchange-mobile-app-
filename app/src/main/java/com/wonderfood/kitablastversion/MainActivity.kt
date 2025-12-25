@@ -7,17 +7,11 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import com.wonderfood.kitablastversion.ui.theme.KitabLastVersionTheme
 import com.google.firebase.FirebaseApp
-import com.wonderfood.kitablastversion.examples.LoginScreen
-import com.wonderfood.kitablastversion.examples.SignUpScreen
-import com.wonderfood.kitablastversion.examples.ProfileScreen
-import com.wonderfood.kitablastversion.examples.AuthViewModel
+import com.wonderfood.kitablastversion.features.authentification.*
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.wonderfood.kitablastversion.utils.AuthHelper
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -29,80 +23,60 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             KitabLastVersionTheme {
-                AuthTestApp()
+                AuthNavigationApp()
             }
         }
     }
 }
 
 @Composable
-fun AuthTestApp(viewModel: AuthViewModel = viewModel()) {
+fun AuthNavigationApp(viewModel: EnhancedAuthViewModel = viewModel()) {
     var currentScreen by remember { mutableStateOf("login") }
     
-    // Check login status
-    LaunchedEffect(viewModel.isLoggedIn) {
+    // Navigate to profile if user is already logged in
+    LaunchedEffect(Unit) {
         if (viewModel.isLoggedIn) {
             currentScreen = "profile"
         }
     }
     
+    // Listen for login/logout state changes
+    LaunchedEffect(viewModel.isLoggedIn) {
+        if (viewModel.isLoggedIn && currentScreen in listOf("login", "signup")) {
+            currentScreen = "profile"
+        } else if (!viewModel.isLoggedIn && currentScreen in listOf("profile", "editProfile")) {
+            currentScreen = "login"
+        }
+    }
+    
     Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-        ) {
+        Box(modifier = Modifier.padding(innerPadding)) {
             when (currentScreen) {
-                "login" -> {
-                    LoginScreen(
-                        viewModel = viewModel,
-                        onLoginSuccess = { currentScreen = "profile" }
-                    )
-                    
-                    // Switch to Sign Up button - positioned at bottom
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .align(Alignment.BottomCenter)
-                            .padding(16.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        TextButton(onClick = { currentScreen = "signup" }) {
-                            Text("Don't have an account? Sign Up")
-                        }
-                    }
-                }
+                "login" -> EnhancedLoginScreen(
+                    viewModel = viewModel,
+                    onForgotPassword = { currentScreen = "forgotPassword" },
+                    onSignUp = { currentScreen = "signup" }
+                )
                 
-                "signup" -> {
-                    SignUpScreen(
-                        viewModel = viewModel,
-                        onSignUpSuccess = { currentScreen = "profile" }
-                    )
-                    
-                    // Switch to Login button - positioned at bottom
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .align(Alignment.BottomCenter)
-                            .padding(16.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        TextButton(onClick = { currentScreen = "login" }) {
-                            Text("Already have an account? Login")
-                        }
-                    }
-                }
+                "signup" -> EnhancedSignUpScreen(
+                    viewModel = viewModel,
+                    onLogin = { currentScreen = "login" }
+                )
                 
-                "profile" -> {
-                    ProfileScreen(viewModel = viewModel)
-                    
-                    // Listen for sign out
-                    LaunchedEffect(viewModel.isLoggedIn) {
-                        if (!viewModel.isLoggedIn) {
-                            currentScreen = "login"
-                        }
-                    }
-                }
+                "forgotPassword" -> ForgotPasswordScreen(
+                    viewModel = viewModel,
+                    onBackToLogin = { currentScreen = "login" }
+                )
+                
+                "profile" -> EnhancedProfileScreen(
+                    viewModel = viewModel,
+                    onEditProfile = { currentScreen = "editProfile" }
+                )
+                
+                "editProfile" -> EditProfileScreen(
+                    viewModel = viewModel,
+                    onBack = { currentScreen = "profile" }
+                )
             }
         }
     }
