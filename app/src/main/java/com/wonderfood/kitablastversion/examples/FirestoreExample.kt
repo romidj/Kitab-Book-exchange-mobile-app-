@@ -3,6 +3,7 @@ package com.wonderfood.kitablastversion.examples
 import androidx.compose.runtime.*
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.wonderfood.kitablastversion.utils.FirestoreHelper
 import kotlinx.coroutines.launch
 
@@ -95,7 +96,7 @@ class BookViewModel : ViewModel() {
  * Example Composable showing how to use the ViewModel
  */
 @Composable
-fun BookListExample(viewModel: BookViewModel = androidx.lifecycle.viewmodel.compose.viewModel()) {
+fun BookListExample(viewModel: BookViewModel = viewModel()) {
     var books by remember { mutableStateOf<List<Book>>(emptyList()) }
     
     LaunchedEffect(Unit) {
