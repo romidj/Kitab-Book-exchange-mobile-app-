@@ -47,46 +47,48 @@ fun AuthTestApp(viewModel: AuthViewModel = viewModel()) {
     }
     
     Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-        Box(modifier = Modifier.padding(innerPadding)) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+        ) {
             when (currentScreen) {
                 "login" -> {
-                    Column {
-                        LoginScreen(
-                            viewModel = viewModel,
-                            onLoginSuccess = { currentScreen = "profile" }
-                        )
-                        
-                        // Switch to Sign Up button
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(16.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            TextButton(onClick = { currentScreen = "signup" }) {
-                                Text("Don't have an account? Sign Up")
-                            }
+                    LoginScreen(
+                        viewModel = viewModel,
+                        onLoginSuccess = { currentScreen = "profile" }
+                    )
+                    
+                    // Switch to Sign Up button - positioned at bottom
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .align(Alignment.BottomCenter)
+                            .padding(16.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        TextButton(onClick = { currentScreen = "signup" }) {
+                            Text("Don't have an account? Sign Up")
                         }
                     }
                 }
                 
                 "signup" -> {
-                    Column {
-                        SignUpScreen(
-                            viewModel = viewModel,
-                            onSignUpSuccess = { currentScreen = "profile" }
-                        )
-                        
-                        // Switch to Login button
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(16.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            TextButton(onClick = { currentScreen = "login" }) {
-                                Text("Already have an account? Login")
-                            }
+                    SignUpScreen(
+                        viewModel = viewModel,
+                        onSignUpSuccess = { currentScreen = "profile" }
+                    )
+                    
+                    // Switch to Login button - positioned at bottom
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .align(Alignment.BottomCenter)
+                            .padding(16.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        TextButton(onClick = { currentScreen = "login" }) {
+                            Text("Already have an account? Login")
                         }
                     }
                 }
