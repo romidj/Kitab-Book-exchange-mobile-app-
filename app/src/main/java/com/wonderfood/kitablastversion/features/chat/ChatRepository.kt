@@ -30,8 +30,11 @@ class ChatRepository {
     fun getConversations(): Flow<List<Conversation>> {
         val userId = currentUserId
         if (userId == null) {
+            android.util.Log.w("ChatRepository", "getConversations: userId is NULL")
             return kotlinx.coroutines.flow.flowOf(emptyList())
         }
+        
+        android.util.Log.d("ChatRepository", "getConversations: Querying for userId = $userId")
         
         return callbackFlow {
             val listener = chatCollection
@@ -39,14 +42,20 @@ class ChatRepository {
                 .orderBy("lastMessageTimestamp", Query.Direction.DESCENDING)
                 .addSnapshotListener { snapshot, error ->
                     if (error != null) {
+                        android.util.Log.e("ChatRepository", "getConversations error", error)
                         close(error)
                         return@addSnapshotListener
                     }
                     
+                    android.util.Log.d("ChatRepository", "getConversations: Received ${snapshot?.documents?.size ?: 0} conversations")
+                    
                     val conversations = snapshot?.documents?.mapNotNull { doc ->
-                        doc.toObject(Conversation::class.java)?.copy(id = doc.id)
+                        val conversation = doc.toObject(Conversation::class.java)?.copy(id = doc.id)
+                        android.util.Log.d("ChatRepository", "Conversation ${doc.id}: participantIds = ${doc.get("participantIds")}")
+                        conversation
                     } ?: emptyList()
                     
+                    android.util.Log.d("ChatRepository", "getConversations: Sending ${conversations.size} conversations to UI")
                     trySend(conversations)
                 }
                 
