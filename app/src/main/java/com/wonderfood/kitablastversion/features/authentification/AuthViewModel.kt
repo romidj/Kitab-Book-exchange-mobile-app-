@@ -65,10 +65,42 @@ class AuthViewModel : ViewModel() {
                 currentUserName = user.displayName
                 successMessage = "Welcome to Kitab, ${user.displayName}!"
                 errorMessage = null
+                
+                // Save user to Firestore for messaging/friend discovery
+                saveUserToFirestore(user.uid, user.email ?: "", user.displayName ?: "")
             } else {
                 errorMessage = "Sign up failed. Email may already be in use."
             }
         }
+    }
+
+    private fun saveUserToFirestore(userId: String, email: String, displayName: String) {
+        val userMap = hashMapOf(
+            "id" to userId,
+            "email" to email,
+            "username" to displayName, // Schema uses 'username'
+            "profileImgUrl" to (AuthHelper.getCurrentUser()?.photoUrl?.toString() ?: ""),
+            "createdAt" to com.google.firebase.Timestamp.now()
+            // We don't overwrite School, wilaya, communities etc.
+        )
+        
+        com.google.firebase.firestore.FirebaseFirestore.getInstance()
+            .collection("user")
+            .document(userId)
+            .set(userMap, com.google.firebase.firestore.SetOptions.merge())
+            .addOnSuccessListener {
+                successMessage = "Chat profile synced!"
+            }
+            .addOnFailureListener { e ->
+                // Log error but don't stop the flow
+                errorMessage = "Failed to sync chat profile: ${e.message}"
+                e.printStackTrace()
+            }
+    }
+    
+    fun syncCurrentProfileToFirestore() {
+        val user = AuthHelper.getCurrentUser() ?: return
+        saveUserToFirestore(user.uid, user.email ?: "", user.displayName ?: "")
     }
     
     fun signIn(email: String, password: String) {

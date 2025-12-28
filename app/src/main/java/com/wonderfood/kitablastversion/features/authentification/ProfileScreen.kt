@@ -93,6 +93,16 @@ fun ProfileScreen(
         
         Spacer(modifier = Modifier.height(16.dp))
         
+        // Button to manually sync user to Firestore for messaging
+        TextButton(
+            onClick = { viewModel.syncCurrentProfileToFirestore() },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Sync Chat Profile")
+        }
+        
+        Spacer(modifier = Modifier.height(16.dp))
+        
         viewModel.successMessage?.let { success ->
             Card(
                 modifier = Modifier.fillMaxWidth(),
