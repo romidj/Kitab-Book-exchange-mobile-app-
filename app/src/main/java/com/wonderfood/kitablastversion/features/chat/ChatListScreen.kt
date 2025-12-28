@@ -39,6 +39,14 @@ fun ChatListScreen(
     
     var showNewChatSheet by remember { mutableStateOf(false) }
     val currentUserId = viewModel.getUserId()
+    
+    // Refresh conversations when user changes OR screen is first displayed
+    LaunchedEffect(currentUserId) {
+        android.util.Log.d("ChatListScreen", "LaunchedEffect triggered: currentUserId = $currentUserId")
+        if (currentUserId != null) {
+            viewModel.refreshConversations()
+        }
+    }
 
     // Load users when sheet is opened
     LaunchedEffect(showNewChatSheet) {

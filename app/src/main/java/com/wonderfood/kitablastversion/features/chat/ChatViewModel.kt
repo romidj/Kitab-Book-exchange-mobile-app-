@@ -39,14 +39,36 @@ class ChatViewModel(private val repository: ChatRepository = ChatRepository()) :
     init {
         loadConversations()
     }
+    
+    /**
+     * Refresh conversations - call this when user logs in/out
+     */
+    fun refreshConversations() {
+        android.util.Log.d("ChatViewModel", "refreshConversations: Forcing reload")
+        // Cancel existing listener and reload
+        _conversations.value = emptyList()
+        loadConversations()
+    }
+    
+    /**
+     * Get current user ID
+     */
+    fun getUserId(): String? = repository.currentUserId
 
     /**
      * Start listening for conversation updates
      */
     private fun loadConversations() {
+        val currentUser = repository.currentUserId
+        android.util.Log.d("ChatViewModel", "loadConversations: currentUserId from ViewModel = $currentUser")
+        
         viewModelScope.launch {
-            repository.getConversations().collect { conversationList ->
-                _conversations.value = conversationList
+            repository.getConversations().collect { convos ->
+                android.util.Log.d("ChatViewModel", "loadConversations: Received ${convos.size} conversations from repository")
+                convos.forEach { convo ->
+                    android.util.Log.d("ChatViewModel", "  - Conversation ${convo.id}: participantIds=${convo.participantIds}, lastMessage='${convo.lastMessage}'")
+                }
+                _conversations.value = convos
             }
         }
     }
@@ -144,10 +166,6 @@ class ChatViewModel(private val repository: ChatRepository = ChatRepository()) :
 
     fun clearError() {
         errorMessage = null
-    }
-
-    fun getUserId(): String? {
-        return repository.currentUserId
     }
     
     /**

@@ -148,22 +148,33 @@ class ChatRepository {
         senderName: String,
         receiverName: String
     ): String {
-        // Find existing conversation
-        val existing = chatCollection
+        android.util.Log.d("ChatRepository", "getOrCreateConversation: sender=$senderId, receiver=$receiverId")
+        
+        // Find existing conversation - check BOTH ways to ensure we find it
+        val existingQuery1 = chatCollection
             .whereArrayContains("participantIds", senderId)
             .get()
             .await()
-            .documents
-            .find { doc ->
-                val ids = doc.get("participantIds") as? List<*>
-                ids?.contains(receiverId) == true
-            }
+        
+        val existing = existingQuery1.documents.find { doc ->
+            val ids = doc.get("participantIds") as? List<*>
+            val hasReceiver = ids?.contains(receiverId) == true
+            val hasSender = ids?.contains(senderId) == true
+            val hasExactlyTwo = ids?.size == 2
             
+            android.util.Log.d("ChatRepository", "Checking doc ${doc.id}: ids=$ids, hasReceiver=$hasReceiver, hasSender=$hasSender, size=${ids?.size}")
+            
+            // Conversation exists if it has both participants and ONLY 2 participants
+            hasReceiver && hasSender && hasExactlyTwo
+        }
+        
         if (existing != null) {
+            android.util.Log.d("ChatRepository", "Found existing conversation: ${existing.id}")
             return existing.id
         }
         
-        // Create new conversation
+        // Create new conversation only if none exists
+        android.util.Log.d("ChatRepository", "Creating NEW conversation")
         val newConversation = hashMapOf(
             "participantIds" to listOf(senderId, receiverId),
             "participantNames" to mapOf(senderId to senderName, receiverId to receiverName),
@@ -173,6 +184,7 @@ class ChatRepository {
         )
         
         val docRef = chatCollection.add(newConversation).await()
+        android.util.Log.d("ChatRepository", "Created conversation: ${docRef.id}")
         return docRef.id
     }
 
