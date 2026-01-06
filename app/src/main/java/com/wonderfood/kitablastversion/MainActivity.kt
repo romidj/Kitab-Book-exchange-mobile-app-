@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.google.firebase.FirebaseApp
 import com.wonderfood.kitablastversion.features.authentification.*
+import com.wonderfood.kitablastversion.features.booksmangement.*
 import com.wonderfood.kitablastversion.features.chat.ChatListScreen
 import com.wonderfood.kitablastversion.features.chat.ChatScreen
 import com.wonderfood.kitablastversion.features.chat.ChatViewModel
@@ -35,13 +36,16 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun MainAppNavigation(
     authViewModel: AuthViewModel = viewModel(),
-    chatViewModel: ChatViewModel = viewModel()
+    chatViewModel: ChatViewModel = viewModel(),
+    booksViewModel: BooksViewModel = viewModel()
 ) {
     var currentScreen by remember { mutableStateOf("login") }
     // Store chat arguments
     var selectedConversationId by remember { mutableStateOf<String?>(null) }
     var selectedOtherUserName by remember { mutableStateOf<String?>(null) }
     var selectedOtherUserId by remember { mutableStateOf<String?>(null) }
+    // Store book arguments
+    var selectedBookId by remember { mutableStateOf<String?>(null) }
     
     // Navigate to profile if user is already logged in
     LaunchedEffect(Unit) {
@@ -69,6 +73,12 @@ fun MainAppNavigation(
                         onClick = { currentScreen = "profile" },
                         icon = { Text("👤") },
                         label = { Text("Profile") }
+                    )
+                    NavigationBarItem(
+                        selected = currentScreen == "books",
+                        onClick = { currentScreen = "books" },
+                        icon = { Text("📚") },
+                        label = { Text("Books") }
                     )
                     NavigationBarItem(
                         selected = currentScreen == "chat_list",
@@ -127,6 +137,47 @@ fun MainAppNavigation(
                             otherUserId = selectedOtherUserId ?: "",
                             viewModel = chatViewModel,
                             onBackClick = { currentScreen = "chat_list" }
+                        )
+                    }
+                }
+
+                "books" -> BooksListScreen(
+                    onBookClick = { bookId ->
+                        selectedBookId = bookId
+                        currentScreen = "book_details"
+                    },
+                    onAddBook = { currentScreen = "add_book" },
+                    onBack = { currentScreen = "profile" },
+                    viewModel = booksViewModel
+                )
+
+                "book_details" -> {
+                    if (selectedBookId != null) {
+                        BookDetailsScreen(
+                            bookId = selectedBookId!!,
+                            onEdit = { bookId ->
+                                selectedBookId = bookId
+                                currentScreen = "edit_book"
+                            },
+                            onBack = { currentScreen = "books" },
+                            viewModel = booksViewModel
+                        )
+                    }
+                }
+
+                "add_book" -> AddBookScreen(
+                    onDone = { currentScreen = "books" },
+                    onBack = { currentScreen = "books" },
+                    viewModel = booksViewModel
+                )
+
+                "edit_book" -> {
+                    if (selectedBookId != null) {
+                        EditBookScreen(
+                            bookId = selectedBookId!!,
+                            onDone = { currentScreen = "book_details" },
+                            onBack = { currentScreen = "book_details" },
+                            viewModel = booksViewModel
                         )
                     }
                 }
