@@ -54,9 +54,22 @@ class BooksViewModel : ViewModel() {
     
     /**
      * Fetch all books from Firestore with real-time updates
+     * Only fetches books owned by the current user
      */
     fun fetchBooks() {
+        val currentUserId = AuthHelper.getUserId()
+        
+        if (currentUserId == null) {
+            errorMessage = "You must be logged in to view your books"
+            books = emptyList()
+            applyFilters()
+            return
+        }
+        
+        val userRef = db.collection("user").document(currentUserId)
+        
         db.collection("books")
+            .whereEqualTo("ownerId", userRef)
             .whereEqualTo("isAvailable", true)
             .addSnapshotListener { snapshot, error ->
                 if (error != null) {
