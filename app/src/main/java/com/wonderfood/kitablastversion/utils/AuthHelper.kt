@@ -33,9 +33,9 @@ object AuthHelper {
      * @param email User's email
      * @param password User's password
      * @param displayName Optional display name
-     * @return FirebaseUser on success, null on failure
+     * @return Pair of FirebaseUser and error message (user is null if failed)
      */
-    suspend fun signUpWithEmail(email: String, password: String, displayName: String? = null): FirebaseUser? {
+    suspend fun signUpWithEmail(email: String, password: String, displayName: String? = null): Pair<FirebaseUser?, String?> {
         return try {
             val result = auth.createUserWithEmailAndPassword(email, password).await()
             val user = result.user
@@ -48,10 +48,10 @@ object AuthHelper {
                 user.updateProfile(profileUpdates).await()
             }
             
-            user
+            Pair(user, null)
         } catch (e: Exception) {
             e.printStackTrace()
-            null
+            Pair(null, e.localizedMessage ?: "Sign up failed")
         }
     }
     
@@ -59,15 +59,15 @@ object AuthHelper {
      * Sign in with email and password
      * @param email User's email
      * @param password User's password
-     * @return FirebaseUser on success, null on failure
+     * @return Pair of FirebaseUser and error message (user is null if failed)
      */
-    suspend fun signInWithEmail(email: String, password: String): FirebaseUser? {
+    suspend fun signInWithEmail(email: String, password: String): Pair<FirebaseUser?, String?> {
         return try {
             val result = auth.signInWithEmailAndPassword(email, password).await()
-            result.user
+            Pair(result.user, null)
         } catch (e: Exception) {
             e.printStackTrace()
-            null
+            Pair(null, e.localizedMessage ?: "Sign in failed")
         }
     }
     
