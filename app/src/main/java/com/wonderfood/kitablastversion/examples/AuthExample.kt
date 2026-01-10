@@ -82,12 +82,12 @@ class AuthViewModel : ViewModel() {
      */
     fun resetPassword(email: String) {
         viewModelScope.launch {
-            val success = AuthHelper.sendPasswordResetEmail(email)
+            val (success, error) = AuthHelper.sendPasswordResetEmail(email)
             if (success) {
                 successMessage = "Password reset email sent to $email"
                 errorMessage = null
             } else {
-                errorMessage = "Failed to send reset email"
+                errorMessage = error ?: "Failed to send reset email"
                 successMessage = null
             }
         }

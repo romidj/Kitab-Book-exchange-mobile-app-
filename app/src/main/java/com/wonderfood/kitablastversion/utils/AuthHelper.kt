@@ -81,15 +81,15 @@ object AuthHelper {
     /**
      * Send password reset email
      * @param email User's email
-     * @return true on success, false on failure
+     * @return Pair of success status and error message (error is null if successful)
      */
-    suspend fun sendPasswordResetEmail(email: String): Boolean {
+    suspend fun sendPasswordResetEmail(email: String): Pair<Boolean, String?> {
         return try {
             auth.sendPasswordResetEmail(email).await()
-            true
+            Pair(true, null)
         } catch (e: Exception) {
             e.printStackTrace()
-            false
+            Pair(false, e.localizedMessage ?: "Failed to send password reset email")
         }
     }
     
@@ -97,83 +97,83 @@ object AuthHelper {
      * Update user profile
      * @param displayName New display name
      * @param photoUrl New photo URL (optional)
-     * @return true on success, false on failure
+     * @return Pair of success status and error message (error is null if successful)
      */
-    suspend fun updateUserProfile(displayName: String? = null, photoUrl: String? = null): Boolean {
+    suspend fun updateUserProfile(displayName: String? = null, photoUrl: String? = null): Pair<Boolean, String?> {
         return try {
-            val user = auth.currentUser ?: return false
+            val user = auth.currentUser ?: return Pair(false, "No user logged in")
             val profileUpdates = UserProfileChangeRequest.Builder().apply {
                 if (displayName != null) setDisplayName(displayName)
                 if (photoUrl != null) setPhotoUri(android.net.Uri.parse(photoUrl))
             }.build()
             
             user.updateProfile(profileUpdates).await()
-            true
+            Pair(true, null)
         } catch (e: Exception) {
             e.printStackTrace()
-            false
+            Pair(false, e.localizedMessage ?: "Failed to update profile")
         }
     }
     
     /**
      * Update user email
      * @param newEmail New email address
-     * @return true on success, false on failure
+     * @return Pair of success status and error message (error is null if successful)
      */
-    suspend fun updateEmail(newEmail: String): Boolean {
+    suspend fun updateEmail(newEmail: String): Pair<Boolean, String?> {
         return try {
-            val user = auth.currentUser ?: return false
+            val user = auth.currentUser ?: return Pair(false, "No user logged in")
             user.updateEmail(newEmail).await()
-            true
+            Pair(true, null)
         } catch (e: Exception) {
             e.printStackTrace()
-            false
+            Pair(false, e.localizedMessage ?: "Failed to update email")
         }
     }
     
     /**
      * Update user password
      * @param newPassword New password
-     * @return true on success, false on failure
+     * @return Pair of success status and error message (error is null if successful)
      */
-    suspend fun updatePassword(newPassword: String): Boolean {
+    suspend fun updatePassword(newPassword: String): Pair<Boolean, String?> {
         return try {
-            val user = auth.currentUser ?: return false
+            val user = auth.currentUser ?: return Pair(false, "No user logged in")
             user.updatePassword(newPassword).await()
-            true
+            Pair(true, null)
         } catch (e: Exception) {
             e.printStackTrace()
-            false
+            Pair(false, e.localizedMessage ?: "Failed to update password")
         }
     }
     
     /**
      * Delete current user account
-     * @return true on success, false on failure
+     * @return Pair of success status and error message (error is null if successful)
      */
-    suspend fun deleteAccount(): Boolean {
+    suspend fun deleteAccount(): Pair<Boolean, String?> {
         return try {
-            val user = auth.currentUser ?: return false
+            val user = auth.currentUser ?: return Pair(false, "No user logged in")
             user.delete().await()
-            true
+            Pair(true, null)
         } catch (e: Exception) {
             e.printStackTrace()
-            false
+            Pair(false, e.localizedMessage ?: "Failed to delete account")
         }
     }
     
     /**
      * Send email verification
-     * @return true on success, false on failure
+     * @return Pair of success status and error message (error is null if successful)
      */
-    suspend fun sendEmailVerification(): Boolean {
+    suspend fun sendEmailVerification(): Pair<Boolean, String?> {
         return try {
-            val user = auth.currentUser ?: return false
+            val user = auth.currentUser ?: return Pair(false, "No user logged in")
             user.sendEmailVerification().await()
-            true
+            Pair(true, null)
         } catch (e: Exception) {
             e.printStackTrace()
-            false
+            Pair(false, e.localizedMessage ?: "Failed to send verification email")
         }
     }
     

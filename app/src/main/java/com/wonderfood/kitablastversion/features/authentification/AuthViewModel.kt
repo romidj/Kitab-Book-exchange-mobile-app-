@@ -147,14 +147,14 @@ class AuthViewModel : ViewModel() {
         
         isLoading = true
         viewModelScope.launch {
-            val success = AuthHelper.sendPasswordResetEmail(email)
+            val (success, error) = AuthHelper.sendPasswordResetEmail(email)
             isLoading = false
             
             if (success) {
                 successMessage = "Password reset email sent to $email"
                 errorMessage = null
             } else {
-                errorMessage = "Failed to send reset email"
+                errorMessage = error ?: "Failed to send reset email"
             }
         }
     }
@@ -167,7 +167,7 @@ class AuthViewModel : ViewModel() {
         
         isLoading = true
         viewModelScope.launch {
-            val success = AuthHelper.updateUserProfile(displayName)
+            val (success, error) = AuthHelper.updateUserProfile(displayName)
             isLoading = false
             
             if (success) {
@@ -175,7 +175,7 @@ class AuthViewModel : ViewModel() {
                 successMessage = "Profile updated successfully"
                 errorMessage = null
             } else {
-                errorMessage = "Failed to update profile"
+                errorMessage = error ?: "Failed to update profile"
             }
         }
     }
@@ -188,14 +188,14 @@ class AuthViewModel : ViewModel() {
         
         isLoading = true
         viewModelScope.launch {
-            val success = AuthHelper.updatePassword(newPassword)
+            val (success, error) = AuthHelper.updatePassword(newPassword)
             isLoading = false
             
             if (success) {
                 successMessage = "Password changed successfully"
                 errorMessage = null
             } else {
-                errorMessage = "Failed to change password. You may need to re-login."
+                errorMessage = error ?: "Failed to change password. You may need to re-login."
             }
         }
     }
@@ -203,14 +203,14 @@ class AuthViewModel : ViewModel() {
     fun sendVerificationEmail() {
         isLoading = true
         viewModelScope.launch {
-            val success = AuthHelper.sendEmailVerification()
+            val (success, error) = AuthHelper.sendEmailVerification()
             isLoading = false
             
             if (success) {
                 successMessage = "Verification email sent!"
                 errorMessage = null
             } else {
-                errorMessage = "Failed to send verification email"
+                errorMessage = error ?: "Failed to send verification email"
             }
         }
     }
