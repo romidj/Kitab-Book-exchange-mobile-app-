@@ -10,11 +10,17 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.google.firebase.FirebaseApp
-import com.wonderfood.kitablastversion.features.authentification.*
+import com.wonderfood.kitablastversion.features.authentification.AuthViewModel
+import com.wonderfood.kitablastversion.features.authentification.ForgotPasswordScreen
+import com.wonderfood.kitablastversion.features.authentification.LoginScreen
+import com.wonderfood.kitablastversion.features.authentification.SignUpScreen
 import com.wonderfood.kitablastversion.features.booksmangement.*
 import com.wonderfood.kitablastversion.features.chat.ChatListScreen
 import com.wonderfood.kitablastversion.features.chat.ChatScreen
 import com.wonderfood.kitablastversion.features.chat.ChatViewModel
+import com.wonderfood.kitablastversion.features.userProfile.EditProfileScreen
+import com.wonderfood.kitablastversion.features.userProfile.ProfileScreen
+import com.wonderfood.kitablastversion.features.userProfile.UserProfileViewModel
 import com.wonderfood.kitablastversion.ui.theme.KitabLastVersionTheme
 
 class MainActivity : ComponentActivity() {
@@ -37,7 +43,8 @@ class MainActivity : ComponentActivity() {
 fun MainAppNavigation(
     authViewModel: AuthViewModel = viewModel(),
     chatViewModel: ChatViewModel = viewModel(),
-    booksViewModel: BooksViewModel = viewModel()
+    booksViewModel: BooksViewModel = viewModel(),
+    userProfileViewModel: UserProfileViewModel = viewModel()
 ) {
     var currentScreen by remember { mutableStateOf("login") }
     // Store chat arguments
@@ -109,12 +116,24 @@ fun MainAppNavigation(
                 )
                 
                 "profile" -> ProfileScreen(
-                    viewModel = authViewModel,
-                    onEditProfile = { currentScreen = "editProfile" }
+                    viewModel = userProfileViewModel,
+                    authViewModel = authViewModel,
+                    onEditProfile = { currentScreen = "editProfile" },
+                    onChatClick = { conversationId, otherUserId, otherUserName ->
+                        selectedConversationId = conversationId
+                        selectedOtherUserName = otherUserName
+                        selectedOtherUserId = otherUserId
+                        currentScreen = "chat_detail"
+                    },
+                    onBookClick = { bookId ->
+                        selectedBookId = bookId
+                        currentScreen = "book_details"
+                    }
                 )
                 
                 "editProfile" -> EditProfileScreen(
-                    viewModel = authViewModel,
+                    viewModel = userProfileViewModel,
+                    authViewModel = authViewModel,
                     onBack = { currentScreen = "profile" }
                 )
 

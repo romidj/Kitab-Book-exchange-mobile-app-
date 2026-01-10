@@ -67,8 +67,12 @@ class BooksViewModel : ViewModel() {
                 if (snapshot != null) {
                     books = snapshot.documents.mapNotNull { doc ->
                         try {
-                            val ownerRef = doc.get("ownerId") as? DocumentReference
-                            val ownerId = ownerRef?.id ?: ""
+                            val rawOwner = doc.get("ownerId")
+                            val ownerId = when (rawOwner) {
+                                is DocumentReference -> rawOwner.id
+                                is String -> rawOwner
+                                else -> ""
+                            }
                             
                             Book(
                                 id = doc.id,
@@ -175,8 +179,12 @@ class BooksViewModel : ViewModel() {
             try {
                 val doc = db.collection("books").document(bookId).get().await()
                 if (doc.exists()) {
-                    val ownerRef = doc.get("ownerId") as? DocumentReference
-                    val ownerId = ownerRef?.id ?: ""
+                    val rawOwner = doc.get("ownerId")
+                    val ownerId = when (rawOwner) {
+                        is DocumentReference -> rawOwner.id
+                        is String -> rawOwner
+                        else -> ""
+                    }
                     
                     currentBook = Book(
                         id = doc.id,
@@ -239,7 +247,7 @@ class BooksViewModel : ViewModel() {
         isLoading = true
         viewModelScope.launch {
             try {
-                val ownerRef = db.collection("user").document(userId)
+
                 
                 val bookData = hashMapOf(
                     "title" to title,
@@ -247,7 +255,7 @@ class BooksViewModel : ViewModel() {
                     "condition" to condition,
                     "type" to type,
                     "price" to price,
-                    "ownerId" to ownerRef,
+                    "ownerId" to userId,
                     "wilaya" to wilaya,
                     "communityId" to communityId,
                     "isAvailable" to true,
