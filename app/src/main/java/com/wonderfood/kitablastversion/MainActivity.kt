@@ -16,6 +16,10 @@ import com.wonderfood.kitablastversion.features.chat.ChatListScreen
 import com.wonderfood.kitablastversion.features.chat.ChatScreen
 import com.wonderfood.kitablastversion.features.chat.ChatViewModel
 import com.wonderfood.kitablastversion.ui.theme.KitabLastVersionTheme
+import com.wonderfood.kitablastversion.features.transactions.view.OwnerRequestsScreen
+import com.wonderfood.kitablastversion.features.transactions.view.RequestBookScreen
+import com.wonderfood.kitablastversion.features.transactions.view.TransactionDetailsScreen
+import com.wonderfood.kitablastversion.features.transactions.viewmodel.TransactionViewModel
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -37,7 +41,8 @@ class MainActivity : ComponentActivity() {
 fun MainAppNavigation(
     authViewModel: AuthViewModel = viewModel(),
     chatViewModel: ChatViewModel = viewModel(),
-    booksViewModel: BooksViewModel = viewModel()
+    booksViewModel: BooksViewModel = viewModel(),
+    transactionViewModel: TransactionViewModel = viewModel()
 ) {
     var currentScreen by remember { mutableStateOf("login") }
     // Store chat arguments
@@ -46,6 +51,9 @@ fun MainAppNavigation(
     var selectedOtherUserId by remember { mutableStateOf<String?>(null) }
     // Store book arguments
     var selectedBookId by remember { mutableStateOf<String?>(null) }
+    var selectedBookTitle by remember { mutableStateOf<String?>(null) }
+    var selectedBookOwnerId by remember { mutableStateOf<String?>(null) }
+    var selectedBookOwnerName by remember { mutableStateOf<String?>(null) }
     
     // Navigate to profile if user is already logged in
     LaunchedEffect(Unit) {
@@ -146,6 +154,13 @@ fun MainAppNavigation(
                         selectedBookId = bookId
                         currentScreen = "book_details"
                     },
+                    onRequest = { book ->
+                        selectedBookId = book.id
+                        selectedBookTitle = book.title
+                        selectedBookOwnerId = book.ownerId
+                        selectedBookOwnerName = book.ownerName
+                        currentScreen = "request_transaction"
+                    },
                     onAddBook = { currentScreen = "add_book" },
                     onBack = { currentScreen = "profile" },
                     viewModel = booksViewModel
@@ -181,6 +196,38 @@ fun MainAppNavigation(
                         )
                     }
                 }
+
+                "request_transaction" -> {
+                    if (selectedBookId != null && selectedBookTitle != null && selectedBookOwnerId != null) {
+                        RequestBookScreen(
+                            bookId = selectedBookId!!,
+                            bookTitle = selectedBookTitle!!,
+                            ownerId = selectedBookOwnerId!!,
+                            ownerName = selectedBookOwnerName ?: "Unknown Owner",
+                            requesterId = authViewModel.currentUserId ?: "",
+                            requesterName = authViewModel.currentUserEmail ?: "Unknown User",
+                            onBack = { currentScreen = "books" },
+                            onRequestSent = { currentScreen = "books" },
+                            viewModel = transactionViewModel
+                        )
+                    }
+                }
+                
+                "owner_transactions" -> OwnerRequestsScreen(
+                    ownerId = authViewModel.currentUserId ?: "",
+                    onBack = { currentScreen = "profile" },
+                    onTransactionClick = { transaction ->
+                        transactionViewModel.selectTransaction(transaction)
+                        currentScreen = "transaction_details"
+                     },
+                    viewModel = transactionViewModel
+                )
+                
+                "transaction_details" -> TransactionDetailsScreen(
+                    currentUserId = authViewModel.currentUserId ?: "",
+                    onBack = { currentScreen = "owner_transactions" },
+                    viewModel = transactionViewModel
+                )
             }
         }
     }

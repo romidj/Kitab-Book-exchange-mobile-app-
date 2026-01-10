@@ -22,6 +22,9 @@ class AuthViewModel : ViewModel() {
     
     var currentUserName by mutableStateOf(AuthHelper.getUserDisplayName())
         private set
+
+    var currentUserId by mutableStateOf(AuthHelper.getUserId())
+        private set
     
     var errorMessage by mutableStateOf<String?>(null)
         private set
@@ -61,8 +64,10 @@ class AuthViewModel : ViewModel() {
             
             if (user != null) {
                 isLoggedIn = true
+                isLoggedIn = true
                 currentUserEmail = user.email
                 currentUserName = user.displayName
+                currentUserId = user.uid
                 successMessage = "Welcome to Kitab, ${user.displayName}!"
                 errorMessage = null
                 
@@ -120,8 +125,10 @@ class AuthViewModel : ViewModel() {
             
             if (user != null) {
                 isLoggedIn = true
+                isLoggedIn = true
                 currentUserEmail = user.email
                 currentUserName = user.displayName
+                currentUserId = user.uid
                 successMessage = "Welcome back!"
                 errorMessage = null
             } else {
@@ -133,8 +140,10 @@ class AuthViewModel : ViewModel() {
     fun signOut() {
         AuthHelper.signOut()
         isLoggedIn = false
+        isLoggedIn = false
         currentUserEmail = null
         currentUserName = null
+        currentUserId = null
         successMessage = "Signed out successfully"
         errorMessage = null
     }

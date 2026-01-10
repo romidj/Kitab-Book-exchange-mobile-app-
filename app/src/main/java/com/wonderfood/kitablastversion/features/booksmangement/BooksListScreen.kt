@@ -23,6 +23,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 @Composable
 fun BooksListScreen(
     onBookClick: (String) -> Unit,
+    onRequest: (Book) -> Unit,
     onAddBook: () -> Unit,
     onBack: () -> Unit,
     viewModel: BooksViewModel = viewModel()
@@ -216,7 +217,8 @@ fun BooksListScreen(
                     items(viewModel.filteredBooks) { book ->
                         BookCard(
                             book = book,
-                            onClick = { onBookClick(book.id) }
+                            onClick = { onBookClick(book.id) },
+                            onRequest = { onRequest(book) }
                         )
                     }
                 }
@@ -240,7 +242,8 @@ fun BooksListScreen(
 @Composable
 fun BookCard(
     book: Book,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    onRequest: () -> Unit
 ) {
     Card(
         modifier = Modifier
@@ -318,6 +321,15 @@ fun BookCard(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Button(
+                onClick = onRequest,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Request Book")
+            }
         }
     }
 }
