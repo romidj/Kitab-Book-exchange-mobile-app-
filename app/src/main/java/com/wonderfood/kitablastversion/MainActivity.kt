@@ -18,6 +18,8 @@ import com.wonderfood.kitablastversion.features.booksmangement.*
 import com.wonderfood.kitablastversion.features.chat.ChatListScreen
 import com.wonderfood.kitablastversion.features.chat.ChatScreen
 import com.wonderfood.kitablastversion.features.chat.ChatViewModel
+import com.wonderfood.kitablastversion.features.catalogue.CatalogueScreen
+import com.wonderfood.kitablastversion.features.catalogue.CatalogueViewModel
 import com.wonderfood.kitablastversion.features.community.*
 import com.wonderfood.kitablastversion.features.userProfile.EditProfileScreen
 import com.wonderfood.kitablastversion.features.userProfile.ProfileScreen
@@ -46,9 +48,10 @@ fun MainAppNavigation(
     chatViewModel: ChatViewModel = viewModel(),
     booksViewModel: BooksViewModel = viewModel(),
     userProfileViewModel: UserProfileViewModel = viewModel(),
-    communityViewModel: CommunityViewModel = viewModel()
+    communityViewModel: CommunityViewModel = viewModel(),
+    catalogueViewModel: CatalogueViewModel = viewModel()
 ) {
-    var currentScreen by remember { mutableStateOf("login") }
+    var currentScreen by remember { mutableStateOf("catalogue") }
     // Store chat arguments
     var selectedConversationId by remember { mutableStateOf<String?>(null) }
     var selectedOtherUserName by remember { mutableStateOf<String?>(null) }
@@ -61,14 +64,14 @@ fun MainAppNavigation(
     // Navigate to profile if user is already logged in
     LaunchedEffect(Unit) {
         if (authViewModel.isLoggedIn) {
-            currentScreen = "profile"
+            currentScreen = "catalogue"
         }
     }
     
     // Listen for login/logout state changes
     LaunchedEffect(authViewModel.isLoggedIn) {
         if (authViewModel.isLoggedIn && currentScreen in listOf("login", "signup")) {
-            currentScreen = "profile"
+            currentScreen = "catalogue"
         } else if (!authViewModel.isLoggedIn) {
             currentScreen = "login"
         }
@@ -79,6 +82,12 @@ fun MainAppNavigation(
         bottomBar = {
             if (authViewModel.isLoggedIn && currentScreen !in listOf("chat_detail")) {
                 NavigationBar {
+                    NavigationBarItem(
+                        selected = currentScreen == "catalogue",
+                        onClick = { currentScreen = "catalogue" },
+                        icon = { Text("🏠") },
+                        label = { Text("Home") }
+                    )
                     NavigationBarItem(
                         selected = currentScreen == "profile",
                         onClick = { currentScreen = "profile" },
@@ -125,6 +134,19 @@ fun MainAppNavigation(
                     onBackToLogin = { currentScreen = "login" }
                 )
                 
+                "catalogue" -> CatalogueScreen(
+                    onCommunityClick = { communityId ->
+                        selectedCommunityId = communityId
+                        currentScreen = "community_details"
+                    },
+                    onJoinCommunityClick = { currentScreen = "communities" },
+                    onBookClick = { bookId ->
+                        selectedBookId = bookId
+                        currentScreen = "book_details"
+                    },
+                    viewModel = catalogueViewModel
+                )
+
                 "profile" -> ProfileScreen(
                     viewModel = userProfileViewModel,
                     authViewModel = authViewModel,
