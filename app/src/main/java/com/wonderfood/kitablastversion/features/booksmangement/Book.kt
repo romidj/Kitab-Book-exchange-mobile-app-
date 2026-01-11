@@ -17,6 +17,7 @@ data class Book(
     val ownerName: String = "", // For display purposes (not in Firestore)
     val wilaya: String = "",
     val communityId: String = "",
+    val communityName: String = "", // For display purposes (not in Firestore)
     val isAvailable: Boolean = true,
     val createdAt: Timestamp? = null
 )
