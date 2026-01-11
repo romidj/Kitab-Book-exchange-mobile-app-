@@ -8,6 +8,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -176,7 +177,8 @@ fun AddBookScreen(
                     trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = showConditionMenu) },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .menuAnchor()
+                        .menuAnchor(),
+                    colors = OutlinedTextFieldDefaults.colors()
                 )
                 ExposedDropdownMenu(
                     expanded = showConditionMenu,
@@ -188,7 +190,8 @@ fun AddBookScreen(
                             onClick = {
                                 condition = item
                                 showConditionMenu = false
-                            }
+                            },
+                            contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding
                         )
                     }
                 }
@@ -207,7 +210,8 @@ fun AddBookScreen(
                     trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = showTypeMenu) },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .menuAnchor()
+                        .menuAnchor(),
+                    colors = OutlinedTextFieldDefaults.colors()
                 )
                 ExposedDropdownMenu(
                     expanded = showTypeMenu,
@@ -219,7 +223,8 @@ fun AddBookScreen(
                             onClick = {
                                 type = item
                                 showTypeMenu = false
-                            }
+                            },
+                            contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding
                         )
                     }
                 }
@@ -271,7 +276,8 @@ fun AddBookScreen(
                         .fillMaxWidth()
                         .menuAnchor(),
                     isError = communityError != null,
-                    supportingText = communityError?.let { { Text(it) } }
+                    supportingText = communityError?.let { { Text(it) } },
+                    colors = OutlinedTextFieldDefaults.colors()
                 )
                 ExposedDropdownMenu(
                     expanded = showCommunityMenu,
@@ -288,7 +294,8 @@ fun AddBookScreen(
                             DropdownMenuItem(
                                 text = { 
                                     Row(
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                        verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Text(if (community.type.name == "PRIVATE") "🔒" else "🌍")
                                         Text(community.name)
@@ -299,7 +306,8 @@ fun AddBookScreen(
                                     selectedCommunityName = community.name
                                     communityError = null
                                     showCommunityMenu = false
-                                }
+                                },
+                                contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding
                             )
                         }
                     }
