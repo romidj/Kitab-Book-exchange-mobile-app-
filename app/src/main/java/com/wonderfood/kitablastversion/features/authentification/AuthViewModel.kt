@@ -56,7 +56,7 @@ class AuthViewModel : ViewModel() {
         
         isLoading = true
         viewModelScope.launch {
-            val user = AuthHelper.signUpWithEmail(email, password, displayName)
+            val (user, error) = AuthHelper.signUpWithEmail(email, password, displayName)
             isLoading = false
             
             if (user != null) {
@@ -69,7 +69,7 @@ class AuthViewModel : ViewModel() {
                 // Save user to Firestore for messaging/friend discovery
                 saveUserToFirestore(user.uid, user.email ?: "", user.displayName ?: "")
             } else {
-                errorMessage = "Sign up failed. Email may already be in use."
+                errorMessage = error ?: "Sign up failed"
             }
         }
     }
@@ -115,7 +115,7 @@ class AuthViewModel : ViewModel() {
         
         isLoading = true
         viewModelScope.launch {
-            val user = AuthHelper.signInWithEmail(email, password)
+            val (user, error) = AuthHelper.signInWithEmail(email, password)
             isLoading = false
             
             if (user != null) {
@@ -125,7 +125,7 @@ class AuthViewModel : ViewModel() {
                 successMessage = "Welcome back!"
                 errorMessage = null
             } else {
-                errorMessage = "Invalid email or password"
+                errorMessage = error ?: "Invalid email or password"
             }
         }
     }

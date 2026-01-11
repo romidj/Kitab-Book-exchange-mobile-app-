@@ -35,14 +35,14 @@ class AuthViewModel : ViewModel() {
      */
     fun signUp(email: String, password: String, displayName: String) {
         viewModelScope.launch {
-            val user = AuthHelper.signUpWithEmail(email, password, displayName)
+            val (user, error) = AuthHelper.signUpWithEmail(email, password, displayName)
             if (user != null) {
                 isLoggedIn = true
                 currentUserEmail = user.email
                 successMessage = "Sign up successful! Welcome ${user.displayName}"
                 errorMessage = null
             } else {
-                errorMessage = "Sign up failed. Please try again."
+                errorMessage = error ?: "Sign up failed. Please try again."
                 successMessage = null
             }
         }
@@ -53,14 +53,14 @@ class AuthViewModel : ViewModel() {
      */
     fun signIn(email: String, password: String) {
         viewModelScope.launch {
-            val user = AuthHelper.signInWithEmail(email, password)
+            val (user, error) = AuthHelper.signInWithEmail(email, password)
             if (user != null) {
                 isLoggedIn = true
                 currentUserEmail = user.email
                 successMessage = "Welcome back!"
                 errorMessage = null
             } else {
-                errorMessage = "Login failed. Check your credentials."
+                errorMessage = error ?: "Login failed. Check your credentials."
                 successMessage = null
             }
         }
