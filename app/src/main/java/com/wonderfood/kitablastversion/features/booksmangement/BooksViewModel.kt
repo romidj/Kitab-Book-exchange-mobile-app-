@@ -9,6 +9,7 @@ import com.google.firebase.Timestamp
 import com.google.firebase.firestore.DocumentReference
 import com.google.firebase.firestore.FirebaseFirestore
 import com.wonderfood.kitablastversion.utils.AuthHelper
+import com.wonderfood.kitablastversion.features.community.CommunityRepository
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 
@@ -19,6 +20,7 @@ import kotlinx.coroutines.tasks.await
 class BooksViewModel : ViewModel() {
     
     private val db = FirebaseFirestore.getInstance()
+    private val communityRepository = CommunityRepository()
     
     var books by mutableStateOf<List<Book>>(emptyList())
         private set
@@ -109,27 +111,68 @@ class BooksViewModel : ViewModel() {
                     
                     // Fetch owner names for display
                     fetchOwnerNames()
+                    
+                    // Filter books based on community access
+                    filterBooksByCommunityAccess()
                 }
             }
     }
     
     /**
-     * Fetch owner names for all books
+     * Filter books based on community access
+     * Removes books from private communities where user doesn't have access
+     */
+    private fun filterBooksByCommunityAccess() {
+        viewModelScope.launch {
+            val accessibleBooks = books.filter { book ->
+                if (book.communityId.isBlank()) {
+                    // Books without community are accessible to all
+                    true
+                } else {
+                    // Check if user has access to the community
+                    try {
+                        communityRepository.hasAccessToCommunity(book.communityId)
+                    } catch (e: Exception) {
+                        false
+                    }
+                }
+            }
+            books = accessibleBooks
+            applyFilters()
+        }
+    }
+    
+    /**
+     * Fetch owner names and community names for all books
      */
     private fun fetchOwnerNames() {
         viewModelScope.launch {
             val updatedBooks = books.map { book ->
+                var updatedBook = book
+                
+                // Fetch owner name
                 if (book.ownerId.isNotEmpty()) {
                     try {
                         val userDoc = db.collection("user").document(book.ownerId).get().await()
                         val ownerName = userDoc.getString("username") ?: "Unknown"
-                        book.copy(ownerName = ownerName)
+                        updatedBook = updatedBook.copy(ownerName = ownerName)
                     } catch (e: Exception) {
-                        book.copy(ownerName = "Unknown")
+                        updatedBook = updatedBook.copy(ownerName = "Unknown")
                     }
-                } else {
-                    book
                 }
+                
+                // Fetch community name
+                if (book.communityId.isNotEmpty()) {
+                    try {
+                        val communityDoc = db.collection("communities").document(book.communityId).get().await()
+                        val communityName = communityDoc.getString("name") ?: "Unknown Community"
+                        updatedBook = updatedBook.copy(communityName = communityName)
+                    } catch (e: Exception) {
+                        updatedBook = updatedBook.copy(communityName = "Unknown Community")
+                    }
+                }
+                
+                updatedBook
             }
             books = updatedBooks
             applyFilters()
@@ -181,6 +224,60 @@ class BooksViewModel : ViewModel() {
         selectedWilaya = null
         selectedCommunityId = null
         applyFilters()
+    }
+    
+    /**
+     * Fetch books for a specific community
+     * Shows all available books in the community
+     */
+    fun fetchBooksForCommunity(communityId: String) {
+        isLoading = true
+        
+        db.collection("books")
+            .whereEqualTo("communityId", communityId)
+            .whereEqualTo("isAvailable", true)
+            .addSnapshotListener { snapshot, error ->
+                if (error != null) {
+                    errorMessage = "Failed to load books: ${error.message}"
+                    isLoading = false
+                    return@addSnapshotListener
+                }
+                
+                if (snapshot != null) {
+                    books = snapshot.documents.mapNotNull { doc ->
+                        try {
+                            val rawOwner = doc.get("ownerId")
+                            val ownerId = when (rawOwner) {
+                                is DocumentReference -> rawOwner.id
+                                is String -> rawOwner
+                                else -> ""
+                            }
+                            
+                            Book(
+                                id = doc.id,
+                                title = doc.getString("title") ?: "",
+                                description = doc.getString("description") ?: "",
+                                condition = doc.getString("condition") ?: "Good",
+                                type = doc.getString("type") ?: "Exchange",
+                                price = doc.getDouble("price") ?: 0.0,
+                                ownerId = ownerId,
+                                wilaya = doc.getString("wilaya") ?: "",
+                                communityId = doc.getString("communityId") ?: "",
+                                isAvailable = doc.getBoolean("isAvailable") ?: true,
+                                createdAt = doc.getTimestamp("createdAt")
+                            )
+                        } catch (e: Exception) {
+                            e.printStackTrace()
+                            null
+                        }
+                    }
+                    applyFilters()
+                    isLoading = false
+                    
+                    // Fetch owner names for display
+                    fetchOwnerNames()
+                }
+            }
     }
     
     /**

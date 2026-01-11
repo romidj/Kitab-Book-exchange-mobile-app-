@@ -18,6 +18,7 @@ import com.wonderfood.kitablastversion.features.booksmangement.*
 import com.wonderfood.kitablastversion.features.chat.ChatListScreen
 import com.wonderfood.kitablastversion.features.chat.ChatScreen
 import com.wonderfood.kitablastversion.features.chat.ChatViewModel
+import com.wonderfood.kitablastversion.features.community.*
 import com.wonderfood.kitablastversion.features.userProfile.EditProfileScreen
 import com.wonderfood.kitablastversion.features.userProfile.ProfileScreen
 import com.wonderfood.kitablastversion.features.userProfile.UserProfileViewModel
@@ -44,7 +45,8 @@ fun MainAppNavigation(
     authViewModel: AuthViewModel = viewModel(),
     chatViewModel: ChatViewModel = viewModel(),
     booksViewModel: BooksViewModel = viewModel(),
-    userProfileViewModel: UserProfileViewModel = viewModel()
+    userProfileViewModel: UserProfileViewModel = viewModel(),
+    communityViewModel: CommunityViewModel = viewModel()
 ) {
     var currentScreen by remember { mutableStateOf("login") }
     // Store chat arguments
@@ -53,6 +55,8 @@ fun MainAppNavigation(
     var selectedOtherUserId by remember { mutableStateOf<String?>(null) }
     // Store book arguments
     var selectedBookId by remember { mutableStateOf<String?>(null) }
+    // Store community arguments
+    var selectedCommunityId by remember { mutableStateOf<String?>(null) }
     
     // Navigate to profile if user is already logged in
     LaunchedEffect(Unit) {
@@ -92,6 +96,12 @@ fun MainAppNavigation(
                         onClick = { currentScreen = "chat_list" },
                         icon = { Text("💬") },
                         label = { Text("Chats") }
+                    )
+                    NavigationBarItem(
+                        selected = currentScreen == "communities",
+                        onClick = { currentScreen = "communities" },
+                        icon = { Text("👥") },
+                        label = { Text("Communities") }
                     )
                 }
             }
@@ -187,7 +197,37 @@ fun MainAppNavigation(
                 "add_book" -> AddBookScreen(
                     onDone = { currentScreen = "books" },
                     onBack = { currentScreen = "books" },
-                    viewModel = booksViewModel
+                    viewModel = booksViewModel,
+                    communityViewModel = communityViewModel
+                )
+                
+                "communities" -> CommunitiesScreen(
+                    onCommunityClick = { communityId ->
+                        selectedCommunityId = communityId
+                        currentScreen = "community_details"
+                    },
+                    onCreateClick = { currentScreen = "create_community" },
+                    viewModel = communityViewModel
+                )
+                
+                "community_details" -> {
+                    if (selectedCommunityId != null) {
+                        CommunityDetailsScreen(
+                            communityId = selectedCommunityId!!,
+                            onBack = { currentScreen = "communities" },
+                            onBookClick = { bookId ->
+                                selectedBookId = bookId
+                                currentScreen = "book_details"
+                            },
+                            viewModel = communityViewModel,
+                            booksViewModel = booksViewModel
+                        )
+                    }
+                }
+                
+                "create_community" -> CreateCommunityScreen(
+                    onBack = { currentScreen = "communities" },
+                    viewModel = communityViewModel
                 )
 
                 "edit_book" -> {

@@ -318,6 +318,15 @@ fun BookCard(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+            
+            // Community
+            if (book.communityName.isNotEmpty()) {
+                Text(
+                    text = "👥 ${book.communityName}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
     }
 }

@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.wonderfood.kitablastversion.features.community.CommunityViewModel
 
 /**
  * Add Book Screen
@@ -22,7 +23,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 fun AddBookScreen(
     onDone: () -> Unit,
     onBack: () -> Unit,
-    viewModel: BooksViewModel = viewModel()
+    viewModel: BooksViewModel = viewModel(),
+    communityViewModel: CommunityViewModel = viewModel()
 ) {
     var title by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
@@ -30,10 +32,12 @@ fun AddBookScreen(
     var type by remember { mutableStateOf("Exchange") }
     var price by remember { mutableStateOf("") }
     var wilaya by remember { mutableStateOf("") }
-    var communityId by remember { mutableStateOf("") }
+    var selectedCommunityId by remember { mutableStateOf("") }
+    var selectedCommunityName by remember { mutableStateOf("") }
     
     var showConditionMenu by remember { mutableStateOf(false) }
     var showTypeMenu by remember { mutableStateOf(false) }
+    var showCommunityMenu by remember { mutableStateOf(false) }
     
     var titleError by remember { mutableStateOf<String?>(null) }
     var descriptionError by remember { mutableStateOf<String?>(null) }
@@ -80,7 +84,7 @@ fun AddBookScreen(
         }
         
         // Validate community
-        if (communityId.isBlank()) {
+        if (selectedCommunityId.isBlank()) {
             communityError = "Community is required"
             isValid = false
         }
@@ -104,7 +108,7 @@ fun AddBookScreen(
                 type = type,
                 price = priceValue,
                 wilaya = wilaya.trim(),
-                communityId = communityId.trim(),
+                communityId = selectedCommunityId,
                 onSuccess = onDone
             )
         }
@@ -251,19 +255,56 @@ fun AddBookScreen(
                 singleLine = true
             )
             
-            // Community ID Field
-            OutlinedTextField(
-                value = communityId,
-                onValueChange = {
-                    communityId = it
-                    communityError = null
-                },
-                label = { Text("Community ID *") },
-                modifier = Modifier.fillMaxWidth(),
-                isError = communityError != null,
-                supportingText = communityError?.let { { Text(it) } },
-                singleLine = true
-            )
+            // Community Dropdown
+            ExposedDropdownMenuBox(
+                expanded = showCommunityMenu,
+                onExpandedChange = { showCommunityMenu = it }
+            ) {
+                OutlinedTextField(
+                    value = selectedCommunityName,
+                    onValueChange = {},
+                    readOnly = true,
+                    label = { Text("Community *") },
+                    placeholder = { Text("Select a community") },
+                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = showCommunityMenu) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .menuAnchor(),
+                    isError = communityError != null,
+                    supportingText = communityError?.let { { Text(it) } }
+                )
+                ExposedDropdownMenu(
+                    expanded = showCommunityMenu,
+                    onDismissRequest = { showCommunityMenu = false }
+                ) {
+                    if (communityViewModel.communities.isEmpty()) {
+                        DropdownMenuItem(
+                            text = { Text("No communities available") },
+                            onClick = { },
+                            enabled = false
+                        )
+                    } else {
+                        communityViewModel.communities.forEach { community ->
+                            DropdownMenuItem(
+                                text = { 
+                                    Row(
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        Text(if (community.type.name == "PRIVATE") "🔒" else "🌍")
+                                        Text(community.name)
+                                    }
+                                },
+                                onClick = {
+                                    selectedCommunityId = community.id
+                                    selectedCommunityName = community.name
+                                    communityError = null
+                                    showCommunityMenu = false
+                                }
+                            )
+                        }
+                    }
+                }
+            }
             
             Spacer(modifier = Modifier.height(8.dp))
             
