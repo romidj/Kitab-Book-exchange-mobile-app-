@@ -1,21 +1,39 @@
 package com.wonderfood.kitablastversion.features.community
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.People
+import androidx.compose.material.icons.filled.Public
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.wonderfood.kitablastversion.features.booksmangement.BooksViewModel
+import com.wonderfood.kitablastversion.ui.theme.PrimaryColor
+
+private val detailBgColors = listOf(
+    Color(0xFF4C0101), Color(0xFF1B3A5C), Color(0xFF1A4731),
+    Color(0xFF5C3D00), Color(0xFF2C1A5C), Color(0xFF8B4513)
+)
+private val bookSpineColors2 = listOf(
+    Color(0xFF4C0101), Color(0xFF1B3A5C), Color(0xFF1A4731),
+    Color(0xFF5C3D00), Color(0xFF2C1A5C), Color(0xFF5C1A1A)
+)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -27,283 +45,140 @@ fun CommunityDetailsScreen(
     booksViewModel: BooksViewModel = viewModel()
 ) {
     val community = viewModel.selectedCommunity
-    
+
     LaunchedEffect(communityId) {
         viewModel.loadCommunity(communityId)
         booksViewModel.fetchBooksForCommunity(communityId)
     }
-    
+
     Scaffold(
+        containerColor = Color.White,
         topBar = {
             TopAppBar(
-                title = { Text("Community") },
+                title = { Text("Community", fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.Default.ArrowBack, "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back", tint = PrimaryColor)
                     }
-                }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White)
             )
         }
     ) { padding ->
         if (viewModel.isLoading || community == null) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding),
-                contentAlignment = Alignment.Center
-            ) {
-                CircularProgressIndicator()
+            Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator(color = PrimaryColor)
             }
         } else {
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding)
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
+            val bgIndex = (communityId.hashCode() and 0x7FFFFFFF) % detailBgColors.size
+            val bgColor = detailBgColors[bgIndex]
+            val isMember = viewModel.isCurrentUserMember(community)
+
+            LazyColumn(modifier = Modifier.fillMaxSize().padding(padding)) {
+                // Header banner
                 item {
-                    Text(
-                        text = community.name,
-                        style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-                
-                item {
-                    Text(
-                        text = community.description,
-                        style = MaterialTheme.typography.bodyLarge
-                    )
-                }
-                
-                item {
-                        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                        Card {
-                            Column(
-                                modifier = Modifier.padding(16.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally
-                            ) {
-                                Text(
-                                    text = "${community.memberIds.size}",
-                                    style = MaterialTheme.typography.headlineSmall,
-                                    fontWeight = FontWeight.Bold
-                                )
-                                Text("Members", style = MaterialTheme.typography.bodySmall)
-                            }
-                        }
-                        
-                        Card {
-                            Column(
-                                modifier = Modifier.padding(16.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally
-                            ) {
-                                Text(
-                                    text = if (community.type == CommunityType.PRIVATE) "🔒" else "🌍",
-                                    style = MaterialTheme.typography.headlineSmall
-                                )
-                                Text(
-                                    text = community.type.name,
-                                    style = MaterialTheme.typography.bodySmall
-                                )
-                            }
+                    Box(
+                        modifier = Modifier.fillMaxWidth().height(180.dp).background(bgColor),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(community.name.take(1).uppercase(), color = Color.White, fontSize = 60.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
-                
-                // Show allowed email domain for private communities
-                if (community.type == CommunityType.PRIVATE && community.allowedEmailDomain != null) {
-                    item {
-                        Card(
-                            colors = CardDefaults.cardColors(
-                                containerColor = MaterialTheme.colorScheme.secondaryContainer
+
+                // Info card
+                item {
+                    Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(community.name, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Color(0xFF1A1A1A))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                if (community.type == CommunityType.PRIVATE) Icons.Default.Lock else Icons.Default.Public,
+                                null, modifier = Modifier.size(14.dp), tint = Color.Gray
                             )
-                        ) {
-                            Column(modifier = Modifier.padding(16.dp)) {
-                                Text(
-                                    text = "🔐 Private Community",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onSecondaryContainer
-                                )
-                                Spacer(modifier = Modifier.height(4.dp))
-                                Text(
-                                    text = "Only users with @${community.allowedEmailDomain} email can access this community",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSecondaryContainer
-                                )
-                            }
+                            Text(community.type.name.lowercase().replaceFirstChar { it.uppercase() }, fontSize = 13.sp, color = Color.Gray)
+                            Text("·", color = Color.LightGray)
+                            Icon(Icons.Default.People, null, modifier = Modifier.size(14.dp), tint = Color.Gray)
+                            Text("${community.memberIds.size} members", fontSize = 13.sp, color = Color.Gray)
+                        }
+                        if (community.description.isNotBlank()) {
+                            Text(community.description, fontSize = 14.sp, color = Color(0xFF555555), lineHeight = 20.sp)
+                        }
+
+                        Spacer(Modifier.height(4.dp))
+
+                        // Join / Leave button
+                        if (isMember) {
+                            OutlinedButton(
+                                onClick = { viewModel.leaveCommunity(community.id) },
+                                modifier = Modifier.fillMaxWidth().height(48.dp),
+                                shape = RoundedCornerShape(50.dp),
+                                border = androidx.compose.foundation.BorderStroke(2.dp, PrimaryColor)
+                            ) { Text("Leave Community", color = PrimaryColor, fontWeight = FontWeight.Bold) }
+                        } else {
+                            Button(
+                                onClick = { viewModel.joinCommunity(community.id) },
+                                modifier = Modifier.fillMaxWidth().height(48.dp),
+                                shape = RoundedCornerShape(50.dp),
+                                colors = ButtonDefaults.buttonColors(containerColor = PrimaryColor)
+                            ) { Text("Join Community", fontWeight = FontWeight.Bold, color = Color.White) }
                         }
                     }
+                    Divider(color = Color(0xFFF0F0F0))
                 }
-                
-                // Books Section
-                item {
-                    Divider(modifier = Modifier.padding(vertical = 8.dp))
-                    Text(
-                        text = "📚 Books (${booksViewModel.filteredBooks.size})",
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-                
-                if (booksViewModel.isLoading) {
+
+                // Books section
+                if (booksViewModel.communityBooks.isNotEmpty()) {
                     item {
-                        Box(
-                            modifier = Modifier.fillMaxWidth().padding(32.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            CircularProgressIndicator()
-                        }
+                        Text("Books", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color(0xFF1A1A1A),
+                            modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp))
                     }
-                } else if (booksViewModel.filteredBooks.isEmpty()) {
-                    item {
-                        Card(
-                            colors = CardDefaults.cardColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceVariant
-                            )
+                    items(booksViewModel.communityBooks) { book ->
+                        val cIdx = (book.id.hashCode() and 0x7FFFFFFF) % bookSpineColors2.size
+                        Row(
+                            modifier = Modifier.fillMaxWidth().clickable { onBookClick(book.id) }.padding(horizontal = 20.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
                             Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(32.dp),
+                                modifier = Modifier.width(44.dp).height(60.dp).clip(RoundedCornerShape(6.dp)).background(bookSpineColors2[cIdx]),
                                 contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    text = "No books in this community yet",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
+                            ) { Text(book.title.take(1), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp) }
+                            Spacer(Modifier.width(12.dp))
+                            Column {
+                                Text(book.title, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Color(0xFF1A1A1A), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text("${book.type} · ${book.wilaya}", fontSize = 12.sp, color = Color.Gray)
                             }
                         }
+                        Divider(color = Color(0xFFF8F8F8), modifier = Modifier.padding(horizontal = 20.dp))
                     }
-                } else {
-                    items(booksViewModel.filteredBooks) { book ->
-                        Card(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable { onBookClick(book.id) }
+                }
+
+                // Members section
+                if (viewModel.communityMembers.isNotEmpty()) {
+                    item {
+                        Text("Members", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color(0xFF1A1A1A),
+                            modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp))
+                    }
+                    items(viewModel.communityMembers) { member ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Column(
-                                modifier = Modifier.padding(16.dp),
-                                verticalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Text(
-                                        text = book.title,
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = FontWeight.Bold,
-                                        modifier = Modifier.weight(1f)
-                                    )
-                                    Surface(
-                                        color = when (book.type) {
-                                            "Exchange" -> MaterialTheme.colorScheme.primaryContainer
-                                            "Sale" -> MaterialTheme.colorScheme.secondaryContainer
-                                            else -> MaterialTheme.colorScheme.tertiaryContainer
-                                        },
-                                        shape = MaterialTheme.shapes.small
-                                    ) {
-                                        Text(
-                                            text = book.type,
-                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                                            style = MaterialTheme.typography.labelSmall
-                                        )
-                                    }
-                                }
-                                
-                                Text(
-                                    text = book.description,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    maxLines = 2
-                                )
-                                
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween
-                                ) {
-                                    Text(
-                                        text = "Condition: ${book.condition}",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                    if (book.type == "Sale") {
-                                        Text(
-                                            text = "${book.price} DZD",
-                                            style = MaterialTheme.typography.bodySmall,
-                                            fontWeight = FontWeight.Bold,
-                                            color = MaterialTheme.colorScheme.primary
-                                        )
-                                    }
-                                }
-                                
-                                if (book.ownerName.isNotEmpty()) {
-                                    Text(
-                                        text = "By ${book.ownerName}",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                                
-                                if (book.wilaya.isNotEmpty()) {
-                                    Text(
-                                        text = "📍 ${book.wilaya}",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
+                            Box(
+                                modifier = Modifier.size(40.dp).clip(CircleShape).background(PrimaryColor.copy(0.12f)),
+                                contentAlignment = Alignment.Center
+                            ) { Text(member.displayName.take(1).uppercase(), color = PrimaryColor, fontWeight = FontWeight.Bold) }
+                            Spacer(Modifier.width(12.dp))
+                            Column {
+                                Text(member.displayName, fontWeight = FontWeight.Medium, fontSize = 14.sp)
+                                Text(member.email, fontSize = 12.sp, color = Color.Gray)
                             }
                         }
+                        Divider(color = Color(0xFFF8F8F8), modifier = Modifier.padding(horizontal = 20.dp))
                     }
                 }
-                
-                // Messages and Join/Leave Button
-                item {
-                    viewModel.errorMessage?.let {
-                        Text(
-                            text = it,
-                            color = MaterialTheme.colorScheme.error,
-                            style = MaterialTheme.typography.bodySmall
-                        )
-                    }
-                    
-                    viewModel.successMessage?.let {
-                        Text(
-                            text = it,
-                            color = MaterialTheme.colorScheme.primary,
-                            style = MaterialTheme.typography.bodySmall
-                        )
-                    }
-                }
-                
-                item {
-                    if (viewModel.isMember(community)) {
-                        if (!viewModel.isAdmin(community)) {
-                            OutlinedButton(
-                                onClick = { viewModel.leaveCommunity(communityId) },
-                                modifier = Modifier.fillMaxWidth(),
-                                enabled = !viewModel.isLoading
-                            ) {
-                                Text("Leave Community")
-                            }
-                        }
-                    } else {
-                        Button(
-                            onClick = { viewModel.joinCommunity(communityId) },
-                            modifier = Modifier.fillMaxWidth(),
-                            enabled = !viewModel.isLoading
-                        ) {
-                            if (viewModel.isLoading) {
-                                CircularProgressIndicator(modifier = Modifier.size(20.dp))
-                            } else {
-                                Text("Join Community")
-                            }
-                        }
-                    }
-                }
+
+                item { Spacer(Modifier.height(40.dp)) }
             }
         }
     }

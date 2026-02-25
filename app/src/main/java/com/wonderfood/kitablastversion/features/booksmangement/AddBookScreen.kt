@@ -2,23 +2,23 @@ package com.wonderfood.kitablastversion.features.booksmangement
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.wonderfood.kitablastversion.features.community.CommunityViewModel
+import com.wonderfood.kitablastversion.ui.theme.PrimaryColor
 
-/**
- * Add Book Screen
- * Form to add a new book to the catalog
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddBookScreen(
@@ -35,332 +35,182 @@ fun AddBookScreen(
     var wilaya by remember { mutableStateOf("") }
     var selectedCommunityId by remember { mutableStateOf("") }
     var selectedCommunityName by remember { mutableStateOf("") }
-    
+
     var showConditionMenu by remember { mutableStateOf(false) }
     var showTypeMenu by remember { mutableStateOf(false) }
     var showCommunityMenu by remember { mutableStateOf(false) }
-    
+
     var titleError by remember { mutableStateOf<String?>(null) }
-    var descriptionError by remember { mutableStateOf<String?>(null) }
-    var priceError by remember { mutableStateOf<String?>(null) }
     var wilayaError by remember { mutableStateOf<String?>(null) }
+    var priceError by remember { mutableStateOf<String?>(null) }
     var communityError by remember { mutableStateOf<String?>(null) }
-    
+
     val conditions = listOf("New", "Good", "Used")
     val types = listOf("Exchange", "Sale", "Donation")
-    
-    // Reset price when type changes
-    LaunchedEffect(type) {
-        if (type != "Sale") {
-            price = "0"
-        }
-    }
-    
+
+    LaunchedEffect(type) { if (type != "Sale") price = "0" }
+
     fun validateAndSubmit() {
-        // Reset errors
-        titleError = null
-        descriptionError = null
-        priceError = null
-        wilayaError = null
-        communityError = null
-        
-        var isValid = true
-        
-        // Validate title
-        if (title.isBlank()) {
-            titleError = "Title is required"
-            isValid = false
-        }
-        
-        // Validate description
-        if (description.isBlank()) {
-            descriptionError = "Description is required"
-            isValid = false
-        }
-        
-        // Validate wilaya
-        if (wilaya.isBlank()) {
-            wilayaError = "Wilaya is required"
-            isValid = false
-        }
-        
-        // Validate community
-        if (selectedCommunityId.isBlank()) {
-            communityError = "Community is required"
-            isValid = false
-        }
-        
-        // Validate price
-        val priceValue = if (type == "Sale") {
-            price.toDoubleOrNull()?.takeIf { it > 0 } ?: run {
-                priceError = "Price must be greater than 0 for sale"
-                isValid = false
-                null
-            }
-        } else {
-            0.0
-        }
-        
-        if (isValid && priceValue != null) {
-            viewModel.addBook(
-                title = title.trim(),
-                description = description.trim(),
-                condition = condition,
-                type = type,
-                price = priceValue,
-                wilaya = wilaya.trim(),
-                communityId = selectedCommunityId,
-                onSuccess = onDone
-            )
+        titleError = null; wilayaError = null; priceError = null; communityError = null
+        var ok = true
+        if (title.isBlank()) { titleError = "Required"; ok = false }
+        if (wilaya.isBlank()) { wilayaError = "Required"; ok = false }
+        if (selectedCommunityId.isBlank()) { communityError = "Required"; ok = false }
+        val priceVal = if (type == "Sale") {
+            price.toDoubleOrNull()?.takeIf { it > 0 } ?: run { priceError = "Enter a valid price"; ok = false; null }
+        } else 0.0
+        if (ok && priceVal != null) {
+            viewModel.addBook(title.trim(), description.trim(), condition, type, priceVal, wilaya.trim(), selectedCommunityId, onSuccess = onDone)
         }
     }
-    
+
     Scaffold(
+        containerColor = Color.White,
         topBar = {
             TopAppBar(
-                title = { Text("Add Book") },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Back")
-                    }
-                }
+                title = { Text("Add Book", fontWeight = FontWeight.Bold) },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back", tint = PrimaryColor) } },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White)
             )
         }
-    ) { paddingValues ->
+    ) { padding ->
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            modifier = Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            // Title Field
-            OutlinedTextField(
-                value = title,
-                onValueChange = {
-                    title = it
-                    titleError = null
-                },
-                label = { Text("Title *") },
-                modifier = Modifier.fillMaxWidth(),
-                isError = titleError != null,
-                supportingText = titleError?.let { { Text(it) } },
-                singleLine = true
+            // Title
+            FormField(label = "Title", value = title, onValueChange = { title = it }, error = titleError)
+
+            // Description
+            FormField(label = "Description", value = description, onValueChange = { description = it }, singleLine = false, minLines = 3)
+
+            // Wilaya
+            FormField(label = "Wilaya", value = wilaya, onValueChange = { wilaya = it }, error = wilayaError)
+
+            // Condition dropdown
+            FormDropdown(
+                label = "Condition", selected = condition, options = conditions,
+                expanded = showConditionMenu, onExpandToggle = { showConditionMenu = it },
+                onSelect = { condition = it; showConditionMenu = false }
             )
-            
-            // Description Field
-            OutlinedTextField(
-                value = description,
-                onValueChange = {
-                    description = it
-                    descriptionError = null
-                },
-                label = { Text("Description *") },
-                modifier = Modifier.fillMaxWidth(),
-                isError = descriptionError != null,
-                supportingText = descriptionError?.let { { Text(it) } },
-                minLines = 3,
-                maxLines = 5
+
+            // Type dropdown
+            FormDropdown(
+                label = "Type", selected = type, options = types,
+                expanded = showTypeMenu, onExpandToggle = { showTypeMenu = it },
+                onSelect = { type = it; showTypeMenu = false }
             )
-            
-            // Condition Dropdown
-            ExposedDropdownMenuBox(
-                expanded = showConditionMenu,
-                onExpandedChange = { showConditionMenu = it }
-            ) {
-                OutlinedTextField(
-                    value = condition,
-                    onValueChange = {},
-                    readOnly = true,
-                    label = { Text("Condition") },
-                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = showConditionMenu) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .menuAnchor(),
-                    colors = OutlinedTextFieldDefaults.colors()
+
+            // Price (only for Sale)
+            if (type == "Sale") {
+                FormField(
+                    label = "Price (DZD)", value = price, onValueChange = { price = it },
+                    error = priceError, keyboardType = KeyboardType.Number
                 )
-                ExposedDropdownMenu(
-                    expanded = showConditionMenu,
-                    onDismissRequest = { showConditionMenu = false }
-                ) {
-                    conditions.forEach { item ->
+            }
+
+            // Community dropdown
+            ExposedDropdownMenuBox(expanded = showCommunityMenu, onExpandedChange = { showCommunityMenu = it }) {
+                Column {
+                    Text("Community", fontSize = 13.sp, fontWeight = FontWeight.Medium, color = PrimaryColor)
+                    Spacer(Modifier.height(4.dp))
+                    OutlinedTextField(
+                        value = selectedCommunityName.ifBlank { "Select a community" },
+                        onValueChange = {},
+                        readOnly = true,
+                        trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = showCommunityMenu) },
+                        modifier = Modifier.fillMaxWidth().menuAnchor(),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = PrimaryColor, unfocusedBorderColor = Color(0xFFE0E0E0),
+                            focusedContainerColor = Color.White, unfocusedContainerColor = Color(0xFFFAFAFA)
+                        )
+                    )
+                    communityError?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
+                }
+                ExposedDropdownMenu(expanded = showCommunityMenu, onDismissRequest = { showCommunityMenu = false }) {
+                    communityViewModel.communities.forEach { community ->
                         DropdownMenuItem(
-                            text = { Text(item) },
+                            text = { Text(community.name) },
                             onClick = {
-                                condition = item
-                                showConditionMenu = false
-                            },
-                            contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding
+                                selectedCommunityId = community.id
+                                selectedCommunityName = community.name
+                                showCommunityMenu = false
+                            }
                         )
                     }
                 }
             }
-            
-            // Type Dropdown
-            ExposedDropdownMenuBox(
-                expanded = showTypeMenu,
-                onExpandedChange = { showTypeMenu = it }
-            ) {
-                OutlinedTextField(
-                    value = type,
-                    onValueChange = {},
-                    readOnly = true,
-                    label = { Text("Type") },
-                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = showTypeMenu) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .menuAnchor(),
-                    colors = OutlinedTextFieldDefaults.colors()
-                )
-                ExposedDropdownMenu(
-                    expanded = showTypeMenu,
-                    onDismissRequest = { showTypeMenu = false }
-                ) {
-                    types.forEach { item ->
-                        DropdownMenuItem(
-                            text = { Text(item) },
-                            onClick = {
-                                type = item
-                                showTypeMenu = false
-                            },
-                            contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding
-                        )
-                    }
-                }
-            }
-            
-            // Price Field (only enabled for Sale)
-            OutlinedTextField(
-                value = price,
-                onValueChange = {
-                    price = it
-                    priceError = null
-                },
-                label = { Text("Price (DZD) ${if (type == "Sale") "*" else ""}") },
-                modifier = Modifier.fillMaxWidth(),
-                enabled = type == "Sale",
-                isError = priceError != null,
-                supportingText = priceError?.let { { Text(it) } },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                singleLine = true
-            )
-            
-            // Wilaya Field
-            OutlinedTextField(
-                value = wilaya,
-                onValueChange = {
-                    wilaya = it
-                    wilayaError = null
-                },
-                label = { Text("Wilaya *") },
-                modifier = Modifier.fillMaxWidth(),
-                isError = wilayaError != null,
-                supportingText = wilayaError?.let { { Text(it) } },
-                singleLine = true
-            )
-            
-            // Community Dropdown
-            ExposedDropdownMenuBox(
-                expanded = showCommunityMenu,
-                onExpandedChange = { showCommunityMenu = it }
-            ) {
-                OutlinedTextField(
-                    value = selectedCommunityName,
-                    onValueChange = {},
-                    readOnly = true,
-                    label = { Text("Community *") },
-                    placeholder = { Text("Select a community") },
-                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = showCommunityMenu) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .menuAnchor(),
-                    isError = communityError != null,
-                    supportingText = communityError?.let { { Text(it) } },
-                    colors = OutlinedTextFieldDefaults.colors()
-                )
-                ExposedDropdownMenu(
-                    expanded = showCommunityMenu,
-                    onDismissRequest = { showCommunityMenu = false }
-                ) {
-                    if (communityViewModel.communities.isEmpty()) {
-                        DropdownMenuItem(
-                            text = { Text("No communities available") },
-                            onClick = { },
-                            enabled = false
-                        )
-                    } else {
-                        communityViewModel.communities.forEach { community ->
-                            DropdownMenuItem(
-                                text = { 
-                                    Row(
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Text(if (community.type.name == "PRIVATE") "🔒" else "🌍")
-                                        Text(community.name)
-                                    }
-                                },
-                                onClick = {
-                                    selectedCommunityId = community.id
-                                    selectedCommunityName = community.name
-                                    communityError = null
-                                    showCommunityMenu = false
-                                },
-                                contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding
-                            )
-                        }
-                    }
-                }
-            }
-            
-            Spacer(modifier = Modifier.height(8.dp))
-            
-            // Save Button
+
+            viewModel.error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 13.sp) }
+
+            Spacer(Modifier.height(8.dp))
             Button(
-                onClick = { validateAndSubmit() },
-                modifier = Modifier.fillMaxWidth(),
+                onClick = ::validateAndSubmit,
+                modifier = Modifier.fillMaxWidth().height(54.dp),
+                shape = RoundedCornerShape(50.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = PrimaryColor),
                 enabled = !viewModel.isLoading
             ) {
-                if (viewModel.isLoading) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(24.dp),
-                        color = MaterialTheme.colorScheme.onPrimary
-                    )
-                } else {
-                    Text("Save Book")
-                }
+                if (viewModel.isLoading) CircularProgressIndicator(Modifier.size(22.dp), color = Color.White)
+                else Text("Add Book", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Color.White)
             }
-            
-            
-            // Error Message
-            viewModel.errorMessage?.let { error ->
-                Card(
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.errorContainer
-                    )
-                ) {
-                    Text(
-                        text = error,
-                        modifier = Modifier.padding(16.dp),
-                        color = MaterialTheme.colorScheme.onErrorContainer
-                    )
-                }
-            }
-            
-            // Success Message
-            viewModel.successMessage?.let { success ->
-                Card(
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.primaryContainer
-                    )
-                ) {
-                    Text(
-                        text = success,
-                        modifier = Modifier.padding(16.dp),
-                        color = MaterialTheme.colorScheme.onPrimaryContainer
-                    )
-                }
+            Spacer(Modifier.height(24.dp))
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun FormField(
+    label: String, value: String, onValueChange: (String) -> Unit,
+    error: String? = null, singleLine: Boolean = true, minLines: Int = 1,
+    keyboardType: KeyboardType = KeyboardType.Text
+) {
+    Column {
+        Text(label, fontSize = 13.sp, fontWeight = FontWeight.Medium, color = PrimaryColor)
+        Spacer(Modifier.height(4.dp))
+        OutlinedTextField(
+            value = value, onValueChange = onValueChange,
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = singleLine, minLines = minLines,
+            isError = error != null,
+            keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
+            shape = RoundedCornerShape(12.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = PrimaryColor, unfocusedBorderColor = Color(0xFFE0E0E0),
+                focusedContainerColor = Color.White, unfocusedContainerColor = Color(0xFFFAFAFA)
+            )
+        )
+        error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun FormDropdown(
+    label: String, selected: String, options: List<String>,
+    expanded: Boolean, onExpandToggle: (Boolean) -> Unit, onSelect: (String) -> Unit
+) {
+    ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = onExpandToggle) {
+        Column {
+            Text(label, fontSize = 13.sp, fontWeight = FontWeight.Medium, color = PrimaryColor)
+            Spacer(Modifier.height(4.dp))
+            OutlinedTextField(
+                value = selected, onValueChange = {},
+                readOnly = true,
+                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+                modifier = Modifier.fillMaxWidth().menuAnchor(),
+                shape = RoundedCornerShape(12.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = PrimaryColor, unfocusedBorderColor = Color(0xFFE0E0E0),
+                    focusedContainerColor = Color.White, unfocusedContainerColor = Color(0xFFFAFAFA)
+                )
+            )
+        }
+        ExposedDropdownMenu(expanded = expanded, onDismissRequest = { onExpandToggle(false) }) {
+            options.forEach { option ->
+                DropdownMenuItem(text = { Text(option) }, onClick = { onSelect(option) })
             }
         }
     }
