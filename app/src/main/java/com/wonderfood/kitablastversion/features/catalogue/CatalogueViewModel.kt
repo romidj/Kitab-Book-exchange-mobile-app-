@@ -31,6 +31,9 @@ class CatalogueViewModel : ViewModel() {
     var myCommunities by mutableStateOf<List<Community>>(emptyList())
         private set
 
+    var availableCommunities by mutableStateOf<List<Community>>(emptyList())
+        private set
+
     var isLoading by mutableStateOf(false)
         private set
 
@@ -146,6 +149,7 @@ class CatalogueViewModel : ViewModel() {
                 // Listen to all communities and filter by membership
                 communityRepository.getAllCommunities().collect { communities ->
                     myCommunities = communities.filter { it.memberIds.contains(userId) }
+                    availableCommunities = communities.filter { !it.memberIds.contains(userId) }
                     isLoading = false
                 }
             } catch (e: Exception) {

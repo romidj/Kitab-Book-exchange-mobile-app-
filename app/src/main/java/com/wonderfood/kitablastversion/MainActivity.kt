@@ -12,6 +12,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.google.firebase.FirebaseApp
 import com.wonderfood.kitablastversion.features.authentification.AuthViewModel
 import com.wonderfood.kitablastversion.features.authentification.ForgotPasswordScreen
+import com.wonderfood.kitablastversion.features.authentification.LandingScreen
 import com.wonderfood.kitablastversion.features.authentification.LoginScreen
 import com.wonderfood.kitablastversion.features.authentification.SignUpScreen
 import com.wonderfood.kitablastversion.features.booksmangement.*
@@ -24,6 +25,15 @@ import com.wonderfood.kitablastversion.features.community.*
 import com.wonderfood.kitablastversion.features.userProfile.EditProfileScreen
 import com.wonderfood.kitablastversion.features.userProfile.ProfileScreen
 import com.wonderfood.kitablastversion.features.userProfile.UserProfileViewModel
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Groups
+import androidx.compose.material.icons.filled.MenuBook
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Groups
+import androidx.compose.material.icons.outlined.MenuBook
+import androidx.compose.material.icons.outlined.Person
 import com.wonderfood.kitablastversion.ui.theme.KitabLastVersionTheme
 import com.wonderfood.kitablastversion.features.transactions.view.OwnerRequestsScreen
 import com.wonderfood.kitablastversion.features.transactions.view.RequestBookScreen
@@ -79,10 +89,10 @@ fun MainAppNavigation(
     
     // Listen for login/logout state changes
     LaunchedEffect(authViewModel.isLoggedIn) {
-        if (authViewModel.isLoggedIn && currentScreen in listOf("login", "signup")) {
+        if (authViewModel.isLoggedIn && currentScreen in listOf("landing", "login", "signup")) {
             currentScreen = "catalogue"
         } else if (!authViewModel.isLoggedIn) {
-            currentScreen = "login"
+            currentScreen = "landing"
         }
     }
     
@@ -90,36 +100,52 @@ fun MainAppNavigation(
         modifier = Modifier.fillMaxSize(),
         bottomBar = {
             if (authViewModel.isLoggedIn && currentScreen !in listOf("chat_detail")) {
-                NavigationBar {
+                NavigationBar(
+                    containerColor = androidx.compose.ui.graphics.Color.White
+                ) {
                     NavigationBarItem(
                         selected = currentScreen == "catalogue",
                         onClick = { currentScreen = "catalogue" },
-                        icon = { Text("🏠") },
+                        icon = {
+                            Icon(
+                                if (currentScreen == "catalogue") Icons.Filled.Home else Icons.Outlined.Home,
+                                contentDescription = "Home"
+                            )
+                        },
                         label = { Text("Home") }
-                    )
-                    NavigationBarItem(
-                        selected = currentScreen == "profile",
-                        onClick = { currentScreen = "profile" },
-                        icon = { Text("👤") },
-                        label = { Text("Profile") }
-                    )
-                    NavigationBarItem(
-                        selected = currentScreen == "books",
-                        onClick = { currentScreen = "books" },
-                        icon = { Text("📚") },
-                        label = { Text("Books") }
-                    )
-                    NavigationBarItem(
-                        selected = currentScreen == "chat_list",
-                        onClick = { currentScreen = "chat_list" },
-                        icon = { Text("💬") },
-                        label = { Text("Chats") }
                     )
                     NavigationBarItem(
                         selected = currentScreen == "communities",
                         onClick = { currentScreen = "communities" },
-                        icon = { Text("👥") },
+                        icon = {
+                            Icon(
+                                if (currentScreen == "communities") Icons.Filled.Groups else Icons.Outlined.Groups,
+                                contentDescription = "Communities"
+                            )
+                        },
                         label = { Text("Communities") }
+                    )
+                    NavigationBarItem(
+                        selected = currentScreen == "books",
+                        onClick = { currentScreen = "books" },
+                        icon = {
+                            Icon(
+                                if (currentScreen == "books") Icons.Filled.MenuBook else Icons.Outlined.MenuBook,
+                                contentDescription = "Books"
+                            )
+                        },
+                        label = { Text("Books") }
+                    )
+                    NavigationBarItem(
+                        selected = currentScreen == "profile",
+                        onClick = { currentScreen = "profile" },
+                        icon = {
+                            Icon(
+                                if (currentScreen == "profile") Icons.Filled.Person else Icons.Outlined.Person,
+                                contentDescription = "Profile"
+                            )
+                        },
+                        label = { Text("Profile") }
                     )
                 }
             }
@@ -127,6 +153,11 @@ fun MainAppNavigation(
     ) { innerPadding ->
         Box(modifier = Modifier.padding(innerPadding)) {
             when (currentScreen) {
+                "landing" -> LandingScreen(
+                    onSignUp = { currentScreen = "signup" },
+                    onLogin = { currentScreen = "login" }
+                )
+
                 "login" -> LoginScreen(
                     viewModel = authViewModel,
                     onForgotPassword = { currentScreen = "forgotPassword" },
