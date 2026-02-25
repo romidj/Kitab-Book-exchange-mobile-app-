@@ -113,6 +113,22 @@ class ChatViewModel(private val repository: ChatRepository = ChatRepository()) :
     }
 
     /**
+     * Get or create a conversation with a user without sending a message
+     */
+    fun startConversation(receiverId: String, receiverName: String, onCreated: (String) -> Unit) {
+        viewModelScope.launch {
+            try {
+                val senderId = repository.currentUserId ?: return@launch
+                val senderName = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.displayName ?: "User"
+                val conversationId = repository.getOrCreateConversation(senderId, receiverId, senderName, receiverName)
+                onCreated(conversationId)
+            } catch (e: Exception) {
+                errorMessage = "Failed to open conversation: ${e.message}"
+            }
+        }
+    }
+
+    /**
      * Send a message to another user
      * Returns the conversationId (useful for starting new chats)
      */

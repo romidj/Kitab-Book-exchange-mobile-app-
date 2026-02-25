@@ -46,12 +46,13 @@ fun BookDetailsScreen(
         AlertDialog(
             onDismissRequest = { showDeleteDialog = false },
             title = { Text("Delete Book") },
-            text = { Text("Are you sure you want to delete "${book.title}"?") },
+            text = { Text("Are you sure you want to delete \"${book.title}\"?") },
             confirmButton = {
                 TextButton(onClick = {
-                    viewModel.deleteBook(book.id)
-                    showDeleteDialog = false
-                    onBack()
+                    viewModel.deleteBook(book.id) {
+                        showDeleteDialog = false
+                        onBack()
+                    }
                 }) { Text("Delete", color = MaterialTheme.colorScheme.error) }
             },
             dismissButton = {

@@ -66,7 +66,7 @@ fun ChatListScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clickable {
-                                    viewModel.startConversation(user.id) { convId ->
+                                    viewModel.startConversation(user.id, user.displayName) { convId ->
                                         showNewChatSheet = false
                                         onChatClick(convId, user.id, user.displayName)
                                     }

@@ -205,7 +205,6 @@ fun MainAppNavigation(
                 
                 "editProfile" -> EditProfileScreen(
                     viewModel = userProfileViewModel,
-                    authViewModel = authViewModel,
                     onBack = { currentScreen = "profile" }
                 )
 
@@ -295,6 +294,7 @@ fun MainAppNavigation(
                 }
                 
                 "create_community" -> CreateCommunityScreen(
+                    onSuccess = { currentScreen = "communities" },
                     onBack = { currentScreen = "communities" },
                     viewModel = communityViewModel
                 )

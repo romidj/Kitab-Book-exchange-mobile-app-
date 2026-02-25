@@ -72,7 +72,7 @@ fun CommunityDetailsScreen(
         } else {
             val bgIndex = (communityId.hashCode() and 0x7FFFFFFF) % detailBgColors.size
             val bgColor = detailBgColors[bgIndex]
-            val isMember = viewModel.isCurrentUserMember(community)
+            val isMember = viewModel.isMember(community)
 
             LazyColumn(modifier = Modifier.fillMaxSize().padding(padding)) {
                 // Header banner
@@ -128,12 +128,12 @@ fun CommunityDetailsScreen(
                 }
 
                 // Books section
-                if (booksViewModel.communityBooks.isNotEmpty()) {
+                if (booksViewModel.filteredBooks.isNotEmpty()) {
                     item {
                         Text("Books", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color(0xFF1A1A1A),
                             modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp))
                     }
-                    items(booksViewModel.communityBooks) { book ->
+                    items(booksViewModel.filteredBooks) { book ->
                         val cIdx = (book.id.hashCode() and 0x7FFFFFFF) % bookSpineColors2.size
                         Row(
                             modifier = Modifier.fillMaxWidth().clickable { onBookClick(book.id) }.padding(horizontal = 20.dp, vertical = 8.dp),
@@ -154,12 +154,12 @@ fun CommunityDetailsScreen(
                 }
 
                 // Members section
-                if (viewModel.communityMembers.isNotEmpty()) {
+                if (community.memberIds.isNotEmpty()) {
                     item {
                         Text("Members", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color(0xFF1A1A1A),
                             modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp))
                     }
-                    items(viewModel.communityMembers) { member ->
+                    items(community.memberIds) { memberId ->
                         Row(
                             modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically
@@ -167,12 +167,9 @@ fun CommunityDetailsScreen(
                             Box(
                                 modifier = Modifier.size(40.dp).clip(CircleShape).background(PrimaryColor.copy(0.12f)),
                                 contentAlignment = Alignment.Center
-                            ) { Text(member.displayName.take(1).uppercase(), color = PrimaryColor, fontWeight = FontWeight.Bold) }
+                            ) { Text(memberId.take(1).uppercase(), color = PrimaryColor, fontWeight = FontWeight.Bold) }
                             Spacer(Modifier.width(12.dp))
-                            Column {
-                                Text(member.displayName, fontWeight = FontWeight.Medium, fontSize = 14.sp)
-                                Text(member.email, fontSize = 12.sp, color = Color.Gray)
-                            }
+                            Text(memberId, fontWeight = FontWeight.Medium, fontSize = 14.sp, color = Color(0xFF1A1A1A))
                         }
                         Divider(color = Color(0xFFF8F8F8), modifier = Modifier.padding(horizontal = 20.dp))
                     }

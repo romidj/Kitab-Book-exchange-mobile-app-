@@ -142,7 +142,7 @@ class ChatRepository {
     /**
      * Find existing conversation between two users or create a new one
      */
-    private suspend fun getOrCreateConversation(
+    internal suspend fun getOrCreateConversation(
         senderId: String,
         receiverId: String,
         senderName: String,

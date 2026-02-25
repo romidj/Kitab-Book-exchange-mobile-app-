@@ -215,7 +215,7 @@ fun OverlappingCommunityAvatars(communities: List<Community>) {
     val avatarSize = 42.dp
     val overlapOffset = 28.dp
     val extraCircles = if (extra > 0) 1 else 0
-    val totalWidth = avatarSize + overlapOffset * ((display.size - 1).coerceAtLeast(0) + extraCircles)
+    val totalWidth = avatarSize + overlapOffset * ((display.size - 1).coerceAtLeast(0) + extraCircles).toFloat()
 
     Box(modifier = Modifier.width(totalWidth).height(avatarSize)) {
         display.forEachIndexed { index, community ->

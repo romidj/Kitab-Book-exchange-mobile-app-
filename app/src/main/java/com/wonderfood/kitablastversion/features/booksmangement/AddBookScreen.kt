@@ -142,7 +142,7 @@ fun AddBookScreen(
                 }
             }
 
-            viewModel.error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 13.sp) }
+            viewModel.errorMessage?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 13.sp) }
 
             Spacer(Modifier.height(8.dp))
             Button(

@@ -135,7 +135,7 @@ fun ChatScreen(
                                 .background(if (isMe) PrimaryColor else Color.White)
                                 .padding(horizontal = 14.dp, vertical = 10.dp)
                         ) {
-                            Text(message.content, color = if (isMe) Color.White else Color(0xFF1A1A1A), fontSize = 15.sp)
+                            Text(message.text, color = if (isMe) Color.White else Color(0xFF1A1A1A), fontSize = 15.sp)
                         }
                         Spacer(Modifier.height(2.dp))
                         Text(timeStr, fontSize = 10.sp, color = Color.Gray)
